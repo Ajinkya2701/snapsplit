@@ -1,0 +1,73 @@
+Big Data Project
+
+Team No. 86
+
+Project No 3
+
+Broker Setup Commands:
+
+To find the broker’s zerotier ip:
+sudo zerotier-cli listnetworks
+
+To announce the broker ’s zerotier ip so that the master and the workers can communicate:
+sudo nano /opt/kafka/config/server.properties
+Uncomment the necessary lines and then paste:
+
+listeners=PLAINTEXT://192.168.196.16:9092
+advertised.listeners=PLAINTEXT://192.168.196.16:9092
+listener.security.protocol.map=PLAINTEXT:PLAINTEXT
+inter.broker.listener.name=PLAINTEXT
+
+To turn off the firewall on the broker:
+sudo ufw disable
+
+To start kafka and zookeeper as daemon processes: cd /opt/kafka
+sudo bin/zookeeper-server-start.sh -daemon config/zookeeper.properties
+sleep 5 
+sudo bin/kafka-server-start.sh -daemon config/server.properties
+sleep 5
+
+To check whether zookeeper has started:
+ps aux | grep zookeeper
+The output will be a long line containing zookeeper’s process id, properties path, etc.
+
+To check whether kafka has started:
+ps aux | grep kafka | grep server.properties
+The output will be a long line containing kafka’s process id, properties path, etc.
+
+To create all topics (we have to run this inside /opt/kafka):
+export BOOTSTRAP_SERVER=192.168.196.16:9092
+/opt/kafka/bin/kafka-topics.sh --create --topic tasks --bootstrap-server $BOOTSTRAP_SERVER --partitions 2 --replication-factor 1
+/opt/kafka/bin/kafka-topics.sh --create --topic results --bootstrap-server $BOOTSTRAP_SERVER --partitions 2 --replication-factor 1
+/opt/kafka/bin/kafka-topics.sh --create --topic heartbeats --bootstrap-server $BOOTSTRAP_SERVER --partitions 2 --replication-factor 1
+
+To list all topics (we have to run this inside /opt/kafka): 
+/opt/kafka/bin/kafka-topics.sh --list --bootstrap-server 192.168.196.16:9092
+
+To watch new tasks being submitted:
+/opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server 192.168.196.16:9092 \
+    --topic tasks \
+    --from-beginning
+
+To watch processed results from workers:
+/opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server 192.168.196.16:9092 \
+    --topic results \
+    --from-beginning
+
+To watch worker heartbeats:
+/opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server 192.168.196.16:9092 \
+    --topic heartbeats \
+    --from-beginning
+
+To check the groups that are currently subscribed to the topics (we have to run this inside /opt/kafka):
+/opt/kafka/bin/kafka-topics.sh --list --bootstrap-server 192.168.195.16:9092
+
+To stop kafka and zookeeper and to delete all logs:
+sudo pkill -f 'kafka.Kafka'
+sudo pkill -f 'QuorumPeerMain'
+sleep 3 ps aux | grep -E 'kafka\.Kafka|QuorumPeerMain' | grep -v grep || echo "All processes are stopped."
+sudo rm -rf /tmp/kafka-logs sudo rm -rf /tmp/zookeeper
+ls /tmp | grep -E 'kafka|zookeeper' || echo "All data directories are deleted."

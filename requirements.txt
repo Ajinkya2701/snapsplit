@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+confluent-kafka
+opencv-python-headless
+numpy
+python-multipart
+jinja2
+redis
