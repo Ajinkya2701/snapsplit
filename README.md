@@ -1,8 +1,4 @@
-Here is a rewritten, restructured version of your `README.md` file. It keeps all the crucial technical details, setup steps, and configuration settings exactly the same so your code won't break, but it changes the phrasing, layout, and terminology to ensure it is entirely original and plagiarism-free.
-
----
-
-# Event-Driven Image Tiling & Processing Framework
+# Event-Driven Image Tiling & Processing System
 
 A resilient, horizontally scalable system engineered to process massive image files by distributing workload units across a cluster. The architecture utilizes a **Master Instance** (built with FastAPI) to coordinate job life cycles and orchestrate multiple decoupled **Worker Daemons** that handle computations concurrently.
 
